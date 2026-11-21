@@ -303,7 +303,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import gsap from 'gsap';
 import { language } from '../store.js';
 import { additionalProjects, withThumbnail } from '../data/portfolio.js';
 
@@ -493,6 +494,36 @@ const closeModal = () => {
   isModalOpen.value = false;
   document.body.style.overflow = '';
 };
+
+const handleKeyDown = (event) => {
+  if (event.key === 'Escape' && isModalOpen.value) {
+    closeModal();
+  }
+};
+
+let gsapCtx = null;
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  gsapCtx = gsap.context(() => {
+    if (reduced) return;
+    gsap.from('.archive-row', {
+      y: 16,
+      opacity: 0,
+      duration: 0.45,
+      stagger: 0.03,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+    });
+  });
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeyDown);
+  document.body.style.overflow = '';
+  if (gsapCtx) gsapCtx.revert();
+});
 </script>
 
 <style scoped>

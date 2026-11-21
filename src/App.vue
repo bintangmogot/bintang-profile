@@ -6,7 +6,7 @@ import { language, toggleLanguage } from './store.js';
   <div class="bg-dark-bg min-h-screen flex flex-col items-center">
     
     <!-- Centered Layout Container -->
-    <div class="antialiased text-slate-200 grid grid-cols-1 lg:grid-cols-[60px_1fr_60px] xl:grid-cols-[100px_1fr_80px] min-h-screen w-full max-w-[1600px] relative">
+    <div class="antialiased text-slate-200 grid grid-cols-1 lg:grid-cols-[60px_minmax(0,1fr)_60px] xl:grid-cols-[100px_minmax(0,1fr)_80px] min-h-screen w-full max-w-[1600px] relative">
       
       <!-- Left Sidebar (Desktop Only) -->
       <aside class="hidden lg:flex flex-col items-center justify-end h-screen sticky top-0 pb-0">
@@ -29,7 +29,7 @@ import { language, toggleLanguage } from './store.js';
         <div class="w-px h-24 bg-slate-500"></div>
       </aside>
 
-      <main class="w-full flex flex-col min-h-screen">
+      <main class="w-full min-w-0 flex flex-col min-h-screen">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
             <component :is="Component" />

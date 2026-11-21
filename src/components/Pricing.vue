@@ -1,6 +1,6 @@
 <template>
-  <section id="pricing" class="py-24 px-4 md:px-8 xl:px-20 bg-black/20">
-    <div class="max-w-7xl mx-auto">
+  <section id="pricing" class="py-24 px-4 md:px-8 bg-black/20 w-full min-w-0 overflow-hidden">
+    <div class="max-w-7xl mx-auto w-full min-w-0">
       <div class="text-center mb-8">
         <h2 class="text-3xl font-bold text-white flex items-center justify-center">
           <span class="text-primary font-mono text-lg mr-3">03.</span>
@@ -11,8 +11,16 @@
         </p>
       </div>
 
-      <!-- Cards: grid on desktop, horizontal scroll on mobile -->
-      <div class="pricing-scroll">
+      <!-- Cards: 4-column grid that scrolls horizontally when container is narrow -->
+      <div
+        ref="scrollContainer"
+        class="pricing-scroll"
+        :class="{ 'is-dragging': isDragging }"
+        @mousedown="onMouseDown"
+        @mousemove="onMouseMove"
+        @mouseup="onMouseUp"
+        @mouseleave="onMouseUp"
+      >
         <div class="pricing-track">
           <div
             v-for="(plan, i) in plans"
@@ -20,61 +28,58 @@
             class="pricing-card"
             :class="{ 'pricing-card--featured': plan.featured }"
           >
-            <!-- Badge -->
-            <div v-if="plan.featured" class="featured-badge">{{ language === 'EN' ? "Most Popular" : "Paling Populer" }}</div>
-
-            <div class="flex flex-col h-full">
-              <!-- Plan header -->
-              <div class="mb-6">
-                <p class="text-xs font-bold uppercase tracking-widest mb-2" :class="plan.featured ? 'text-primary' : 'text-slate-500'">
-                  {{ plan.name }}
-                </p>
-                <div class="flex items-end gap-1">
-                  <span class="text-4xl font-black text-white">{{ plan.price }}</span>
-                  <span class="text-slate-500 text-sm mb-1" v-if="plan.priceNote">{{ plan.priceNote }}</span>
-                </div>
-                <p class="text-slate-400 text-sm mt-2">{{ plan.description }}</p>
+            <!-- Plan header -->
+            <div class="pricing-card-header">
+              <!-- Badge -->
+              <div v-if="plan.featured" class="featured-badge">{{ language === 'EN' ? "Most Popular" : "Paling Populer" }}</div>
+              <p class="text-xs font-bold uppercase tracking-widest mb-2" :class="plan.featured ? 'text-primary' : 'text-slate-500'">
+                {{ plan.name }}
+              </p>
+              <div class="flex items-end gap-1">
+                <span class="text-4xl font-black text-white">{{ plan.price }}</span>
+                <span class="text-slate-500 text-sm mb-1" v-if="plan.priceNote">{{ plan.priceNote }}</span>
               </div>
-
-              <!-- Divider -->
-              <div class="h-px bg-white/5 mb-6"></div>
-
-              <!-- Features -->
-              <ul class="space-y-3 flex-1">
-                <li
-                  v-for="feature in plan.features"
-                  :key="feature.text"
-                  class="flex items-start gap-3 text-sm"
-                  :class="feature.included ? 'text-slate-300' : 'text-slate-600'"
-                >
-                  <svg
-                    class="w-4 h-4 mt-0.5 shrink-0"
-                    :class="feature.included ? 'text-emerald-400' : 'text-slate-700'"
-                    fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"
-                  >
-                    <path v-if="feature.included" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                    <path v-else stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"/>
-                  </svg>
-                  {{ feature.text }}
-                </li>
-              </ul>
-
-              <!-- CTA -->
-              <a
-                :href="buildWALink(plan)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-8 w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wider text-center transition-all flex items-center justify-center gap-2"
-                :class="plan.featured
-                  ? 'bg-primary text-slate-900 hover:bg-sky-400 shadow-lg shadow-primary/20'
-                  : 'bg-white/5 text-white border border-white/10 hover:bg-white/10 hover:border-white/20'"
-              >
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12.031 2c-5.523 0-10 4.477-10 10 0 1.769.461 3.427 1.266 4.872l-1.343 4.91 5.027-1.32c1.404.779 3 1.218 4.697 1.218 5.523 0 10-4.477 10-10s-4.477-10-10-10zm4.789 13.48c-.262-.132-1.554-.766-1.794-.852-.239-.087-.414-.132-.589.132-.175.263-.679.852-.831 1.026-.152.175-.304.197-.565.066-.263-.131-1.11-.409-2.113-1.304-.781-.697-1.309-1.558-1.461-1.821-.153-.263-.017-.406.115-.536.119-.117.263-.306.395-.459.132-.153.175-.263.264-.438.087-.175.043-.328-.022-.459-.066-.131-.589-1.42-.807-1.946-.212-.511-.429-.441-.59-.449h-.503c-.175 0-.459.066-.7.328-.239.263-.918.897-.918 2.191s.941 2.541 1.072 2.716c.132.175 1.852 2.828 4.486 3.968.627.272 1.115.434 1.496.554.63.199 1.202.171 1.654.104.505-.075 1.554-.635 1.773-1.248.219-.613.219-1.139.153-1.248-.066-.109-.239-.175-.502-.307z"/>
-                </svg>
-                Chat via WhatsApp
-              </a>
+              <p class="text-slate-400 text-sm mt-2 leading-relaxed">{{ plan.description }}</p>
             </div>
+
+            <!-- Divider -->
+            <div class="h-px bg-white/5 my-6"></div>
+
+            <!-- Features -->
+            <ul class="space-y-3 flex-1">
+              <li
+                v-for="feature in plan.features"
+                :key="feature.text"
+                class="flex items-start gap-3 text-sm"
+                :class="feature.included ? 'text-slate-300' : 'text-slate-600'"
+              >
+                <svg
+                  class="w-4 h-4 mt-0.5 shrink-0"
+                  :class="feature.included ? 'text-emerald-400' : 'text-slate-700'"
+                  fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"
+                >
+                  <path v-if="feature.included" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  <path v-else stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"/>
+                </svg>
+                <span>{{ feature.text }}</span>
+              </li>
+            </ul>
+
+            <!-- CTA -->
+            <a
+              :href="buildWALink(plan)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-8 w-full py-3.5 rounded-xl font-bold text-sm uppercase tracking-wider text-center transition-all flex items-center justify-center gap-2"
+              :class="plan.featured
+                ? 'bg-primary text-slate-900 hover:bg-sky-400 shadow-lg shadow-primary/20'
+                : 'bg-white/5 text-white border border-white/10 hover:bg-white/10 hover:border-white/20'"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.031 2c-5.523 0-10 4.477-10 10 0 1.769.461 3.427 1.266 4.872l-1.343 4.91 5.027-1.32c1.404.779 3 1.218 4.697 1.218 5.523 0 10-4.477 10-10s-4.477-10-10-10zm4.789 13.48c-.262-.132-1.554-.766-1.794-.852-.239-.087-.414-.132-.589.132-.175.263-.679.852-.831 1.026-.152.175-.304.197-.565.066-.263-.131-1.11-.409-2.113-1.304-.781-.697-1.309-1.558-1.461-1.821-.153-.263-.017-.406.115-.536.119-.117.263-.306.395-.459.132-.153.175-.263.264-.438.087-.175.043-.328-.022-.459-.066-.131-.589-1.42-.807-1.946-.212-.511-.429-.441-.59-.449h-.503c-.175 0-.459.066-.7.328-.239.263-.918.897-.918 2.191s.941 2.541 1.072 2.716c.132.175 1.852 2.828 4.486 3.968.627.272 1.115.434 1.496.554.63.199 1.202.171 1.654.104.505-.075 1.554-.635 1.773-1.248.219-.613.219-1.139.153-1.248-.066-.109-.239-.175-.502-.307z"/>
+              </svg>
+              Chat via WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -87,10 +92,36 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { language } from '../store.js';
 
 const WA_NUMBER = '62895353811311';
+
+const scrollContainer = ref(null);
+const isDragging = ref(false);
+let startX = 0;
+let scrollLeft = 0;
+
+const onMouseDown = (e) => {
+  if (e.target.closest('a, button')) return;
+  const el = scrollContainer.value;
+  if (!el || el.scrollWidth <= el.clientWidth) return;
+  isDragging.value = true;
+  startX = e.pageX - el.offsetLeft;
+  scrollLeft = el.scrollLeft;
+};
+
+const onMouseMove = (e) => {
+  if (!isDragging.value) return;
+  e.preventDefault();
+  const el = scrollContainer.value;
+  const x = e.pageX - el.offsetLeft;
+  el.scrollLeft = scrollLeft - (x - startX) * 1.2;
+};
+
+const onMouseUp = () => {
+  isDragging.value = false;
+};
 
 // We use `computed` so that the plans update whenever the `language` state changes.
 const plans = computed(() => [
@@ -109,7 +140,7 @@ const plans = computed(() => [
       : 'Halo Bintang! Saya tertarik dengan paket Starter untuk membuat landing page. Mari diskusikan detail proyeknya!',
     features: [
       { text: language.value === 'EN' ? 'Up to 3 pages' : 'Maksimal 3 halaman', included: true },
-      { text: language.value === 'EN' ? '1 rounds of revisions' : '1 kali revisi', included: true },
+      { text: language.value === 'EN' ? '1 round of revisions' : '1 kali revisi', included: true },
       { text: language.value === 'EN' ? 'Responsive design' : 'Desain Responsif', included: true },
       { text: language.value === 'EN' ? 'Contact form integration' : 'Integrasi Form Kontak', included: true },
       { text: language.value === 'EN' ? 'Multi-Language Support' : 'Dukungan Multi-Bahasa', included: false },
@@ -205,57 +236,71 @@ const buildWALink = (plan) => {
 </script>
 
 <style scoped>
-/* On mobile: horizontal scroll track */
+/* Horizontal scroll container whenever the 4 cards exceed available width */
 .pricing-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-bottom: 8px;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
 }
-.pricing-scroll::-webkit-scrollbar { display: none; }
+
+.pricing-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.pricing-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.pricing-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9999px;
+}
+
+.pricing-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.pricing-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 165, 233, 0.5);
+}
 
 .pricing-track {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(285px, 1fr));
   gap: 20px;
-  width: max-content;
-  padding: 40px 2px;
+  width: 100%;
+  padding: 40px 2px 8px;
 }
 
-/* On desktop: normal grid */
-@media (min-width: 768px) {
+@media (max-width: 639px) {
   .pricing-track {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    width: 100%;
-  }
-}
-
-@media (min-width: 1280px) {
-  .pricing-track {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, min(85vw, 290px));
   }
 }
 
 .pricing-card {
-  flex: none;
-  width: 85vw;
-  max-width: 340px;
   background: #1E293B;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 20px;
   padding: 24px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   position: relative;
   transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
+.pricing-card-header {
+  display: flex;
+  flex-direction: column;
+}
+
 @media (min-width: 768px) {
-  .pricing-card {
-    width: auto;
-    max-width: none;
-  }
   .pricing-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);

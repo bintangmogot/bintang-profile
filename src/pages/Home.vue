@@ -1,8 +1,8 @@
 <template>
-  <main class="w-full flex flex-col">
+  <div class="w-full min-w-0 flex flex-col">
     <HeroSection />
     
-    <div id="content" class="relative z-10">
+    <div id="content" class="relative z-10 w-full min-w-0">
       <BentoAbout />
       <Experience />
       <Scrollytelling />
@@ -33,7 +33,7 @@
         <p class="text-gray-500 mt-8 text-sm">© 2026 Bintang Surya. All rights reserved.</p>
       </section>
     </div>
-  </main>
+  </div>
 </template>
 
 <script setup>

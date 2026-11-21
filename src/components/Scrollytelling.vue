@@ -179,10 +179,10 @@
                 </div>
             </div>
         </transition>
-        <a href="/projects" target="_blank" class="px-8 py-4 mt-8 mx-6 md:mx-auto w-auto md:w-fit bg-primary text-slate-900 hover:bg-sky-400 font-bold rounded-xl transition-transform flex self-center items-center justify-center gap-2 text-sm uppercase tracking-wider">
+        <router-link to="/projects" class="px-8 py-4 mt-8 mx-6 md:mx-auto w-auto md:w-fit bg-primary text-slate-900 hover:bg-sky-400 font-bold rounded-xl transition-colors flex self-center items-center justify-center gap-2 text-sm uppercase tracking-wider">
             {{ language === 'EN' ? "More Projects" : "Proyek Lainnya" }}
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-        </a>
+        </router-link>
     </section>
 </template>
 
@@ -192,7 +192,7 @@ import { language } from '../store.js';
 import { additionalProjects, withThumbnail } from '../data/portfolio.js';
 
 const steps = computed(() => [
-    ...additionalProjects(language.value).filter(project => ['dotlinetattu', 'obsidian-tracker', 'session-desk', 'front-office'].includes(project.id)),
+    ...additionalProjects(language.value).filter(project => ['dotlinetattu'].includes(project.id)),
     {
         navTitle: "Frontend",
         title: language.value === 'EN' ? "Cinematic Slide Deck: Capluk Portfolio" : "Website Presentasi Sinematik: Portofolio Capluk",
@@ -358,6 +358,12 @@ const scrollToStep = (index) => {
     }
 };
 
+const handleEscape = (event) => {
+    if (event.key === 'Escape' && isModalOpen.value) {
+        closeModal();
+    }
+};
+
 onMounted(() => {
     const options = {
         root: null,
@@ -374,10 +380,12 @@ onMounted(() => {
     }, options);
 
     document.querySelectorAll('.step-item').forEach((item) => observer.observe(item));
+    window.addEventListener('keydown', handleEscape);
 });
 
 onUnmounted(() => {
     if (observer) observer.disconnect();
+    window.removeEventListener('keydown', handleEscape);
 });
 </script>
 
